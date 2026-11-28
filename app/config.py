@@ -34,8 +34,17 @@ class Settings(BaseSettings):
     max_image_pixels: int = 25_000_000
     allowed_hosts: str = "*"
 
+    # workflow defaults (advanced; defaults live here, nobody edits them)
+    reviewers_per_application: int = 2
+    reviewer_capacity: int = 10
+    login_max_failures: int = 5
+    login_lock_seconds: int = 900
+    default_tenant_name: str = "Default Foundation"
+    secrets_dir: str = "/run/secrets-app"
+
     # internal service addresses: containers reach each other by compose service name
     database_url: str = "postgresql+psycopg://app@db:5432/app"
+    owner_database_url: str = "postgresql+psycopg://owner@db:5432/app"
     redis_url: str = "redis://redis:6379/0"
 
     @property
