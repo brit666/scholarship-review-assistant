@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://localhost:8000">
+  <title>Committee - Scholarship Review Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <main>
+    <h1>Committee</h1>
+
+    <h2>1. Scholarship</h2>
+    <div class="field"><label for="scholarship-select">Working on</label><select id="scholarship-select"></select></div>
+    <div id="scholarship-info"></div>
+    <details>
+      <summary>Set up a new scholarship</summary>
+      <form id="scholarship-form">
+        <div class="field"><label for="s-name">Name</label><input id="s-name" required maxlength="200"></div>
+        <div class="field"><label for="s-version">Rule version</label><input id="s-version" required maxlength="200" value="PLACEHOLDER-NOT-APPROVED-v1"></div>
+        <div class="field"><label for="s-budget">Budget</label><input id="s-budget" inputmode="decimal" required></div>
+        <div class="field"><label for="s-mask">Fields hidden from reviewers (comma separated)</label><input id="s-mask" value="institution"><small class="muted">Name, photo, phone, email, national ID and address are always hidden.</small></div>
+        <div class="field"><label for="s-rules">Eligibility rules and allocation policy (JSON)</label><textarea id="s-rules"></textarea></div>
+        <div class="field"><label for="s-rubric">Scoring rubric (JSON)</label><textarea id="s-rubric"></textarea></div>
+        <button type="submit">Create scholarship</button>
+      </form>
+    </details>
+
+    <h2>2. Applications</h2>
+    <p id="job-line" class="muted" aria-live="polite"></p>
+    <div id="apps"></div>
+    <div id="app-detail"></div>
+
+    <h2>3. Score comparison</h2>
+    <div id="comparison"></div>
+
+    <h2>4. Award plan</h2>
+    <div class="row">
+      <button type="button" id="make-plan">Snapshot scores and generate award plan</button>
+      <button type="button" id="publish" class="secondary">Publish approved awards</button>
+    </div>
+    <div id="plans"></div>
+
+    <h2>5. Appeals</h2>
+    <div id="appeals"></div>
+  </main>
+  <footer>Proposed blueprint implementation. Not a validated product. Rule versions and rubrics shown here are placeholders until the owner approves them.</footer>
+  <script src="config.js"></script>
+  <script type="module" src="js/committee.js"></script>
+</body>
+</html>

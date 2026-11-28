@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://localhost:8000">
+  <title>Applicant - Scholarship Review Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <main>
+    <h1>My applications</h1>
+    <div id="mine"></div>
+    <div id="detail"></div>
+
+    <h2>Apply for a scholarship</h2>
+    <form id="apply-form">
+      <div class="field"><label for="scholarship">Scholarship</label><select id="scholarship" required></select></div>
+      <div class="field"><label for="requested">Requested amount</label><input id="requested" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" required></div>
+      <div class="field"><label for="ev-name">Full name</label><input id="ev-name" maxlength="200" autocomplete="name"></div>
+      <div class="field"><label for="ev-email">Contact email</label><input id="ev-email" type="email" maxlength="254"></div>
+      <div class="field"><label for="ev-phone">Phone</label><input id="ev-phone" maxlength="40" autocomplete="tel"></div>
+      <div class="field"><label for="ev-nid">National ID</label><input id="ev-nid" maxlength="40"></div>
+      <div class="field"><label for="ev-institution">Institution</label><input id="ev-institution" maxlength="200"></div>
+      <div class="field"><label for="ev-program">Programme</label><input id="ev-program" maxlength="100"></div>
+      <div class="field"><label for="ev-district">District</label><input id="ev-district" maxlength="100"></div>
+      <div class="field"><label for="ev-gpa">GPA</label><input id="ev-gpa" inputmode="decimal"></div>
+      <div class="field"><label for="ev-income">Annual family income</label><input id="ev-income" inputmode="decimal"></div>
+      <div class="field"><label for="ev-date">Date of application</label><input id="ev-date" type="date"></div>
+      <fieldset>
+        <legend>Documents you can provide</legend>
+        <label><input type="checkbox" name="doc" value="transcript"> Transcript</label>
+        <label><input type="checkbox" name="doc" value="income_certificate"> Income certificate</label>
+        <label><input type="checkbox" name="doc" value="national_id"> National ID document</label>
+        <label><input type="checkbox" name="doc" value="recommendation"> Recommendation letter</label>
+        <small class="muted">Document upload is not part of this version; you only declare what you can provide.</small>
+      </fieldset>
+      <div class="field"><label for="ev-statement">Personal statement (Bangla or English)</label><textarea id="ev-statement" lang="bn" maxlength="5000"></textarea></div>
+      <button type="submit">Submit application</button>
+    </form>
+  </main>
+  <footer>Proposed blueprint implementation. Not a validated product.</footer>
+  <script src="config.js"></script>
+  <script type="module" src="js/applicant.js"></script>
+</body>
+</html>

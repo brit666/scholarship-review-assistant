@@ -4,14 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://localhost:8000">
-  <title>Scholarship Review Assistant</title>
+  <title>Scholarship Review Assistant - Sign in</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header id="topbar"><strong>Scholarship Review Assistant</strong> <a href="public.html">Public award list</a></header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
   <main>
-    <h1>Scholarship Review Assistant</h1>
-    <p>Scaffold only. Screens are added in Phase 2.</p>
+    <h1>Sign in</h1>
+    <form id="login-form">
+      <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required maxlength="254"></div>
+      <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required maxlength="256"></div>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <h2>New applicant? Create an account</h2>
+    <form id="register-form">
+      <div class="field"><label for="reg-email">Email</label><input id="reg-email" type="email" autocomplete="email" required maxlength="254"></div>
+      <div class="field"><label for="reg-password">Password</label><input id="reg-password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"><small class="muted">At least 12 characters.</small></div>
+      <button type="submit" class="secondary">Create applicant account</button>
+    </form>
   </main>
+  <footer>Proposed blueprint implementation. Not a validated product; see the project's LIMITATIONS document.</footer>
   <script src="config.js"></script>
+  <script type="module" src="js/login.js"></script>
 </body>
 </html>

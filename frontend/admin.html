@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://localhost:8000">
+  <title>Admin - Scholarship Review Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <main>
+    <h1>Administration</h1>
+    <p class="muted">Admins set up users and declare conflicts. They have no decision powers.</p>
+
+    <h2>Users</h2>
+    <div id="users"></div>
+    <form id="user-form">
+      <div class="field"><label for="u-email">Email</label><input id="u-email" type="email" required maxlength="254"></div>
+      <div class="field"><label for="u-password">Initial password</label><input id="u-password" type="password" required minlength="12" maxlength="256" autocomplete="new-password"></div>
+      <div class="field"><label for="u-role">Role</label>
+        <select id="u-role"><option>committee</option><option>reviewer</option><option>admin</option><option>applicant</option></select></div>
+      <button type="submit">Create user</button>
+    </form>
+
+    <h2>Conflicts of interest</h2>
+    <div id="conflicts"></div>
+    <form id="conflict-form">
+      <div class="field"><label for="c-reviewer">Reviewer</label><select id="c-reviewer" required></select></div>
+      <div class="field"><label for="c-app">Application ID</label><input id="c-app" maxlength="36"><small class="muted">Fill this or the applicant reference.</small></div>
+      <div class="field"><label for="c-ref">Applicant reference</label><input id="c-ref" maxlength="200"></div>
+      <div class="field"><label for="c-reason">Reason</label><input id="c-reason" required maxlength="2000"></div>
+      <button type="submit">Declare conflict</button>
+    </form>
+  </main>
+  <footer>Proposed blueprint implementation. Not a validated product.</footer>
+  <script src="config.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
