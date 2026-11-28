@@ -1,0 +1,211 @@
+[
+  {
+    "budget": "100000.00",
+    "id": "356a2a45-cd97-529e-a31b-40be1e411a4e",
+    "mask_fields": [
+      "name",
+      "photo",
+      "phone",
+      "email",
+      "national_id",
+      "address",
+      "institution"
+    ],
+    "name": "Synthetic Merit Scholarship",
+    "rubric": {
+      "criteria": [
+        {
+          "id": "academic",
+          "max": 10,
+          "min": 0,
+          "weight": 0.4
+        },
+        {
+          "id": "need",
+          "max": 10,
+          "min": 0,
+          "weight": 0.4
+        },
+        {
+          "id": "statement",
+          "max": 10,
+          "min": 0,
+          "weight": 0.2
+        }
+      ],
+      "disagreement_threshold": 2.0,
+      "version": "rubric-placeholder-1"
+    },
+    "rule_version": "PLACEHOLDER-NOT-APPROVED-v1",
+    "rules": {
+      "allocation_policy": "stop_at_first_unfit",
+      "cap_per_award": "25000.00",
+      "rules": [
+        {
+          "field": "gpa",
+          "id": "gpa_min",
+          "message": "GPA must be at least 3.5",
+          "type": "min",
+          "value": 3.5
+        },
+        {
+          "field": "family_income",
+          "id": "income_max",
+          "message": "Family income too high",
+          "type": "max",
+          "value": 600000
+        },
+        {
+          "document": "transcript",
+          "id": "doc_transcript",
+          "message": "Transcript required",
+          "type": "required_document"
+        }
+      ]
+    },
+    "status": "open"
+  },
+  {
+    "budget": "60000.00",
+    "id": "48b914b0-0535-5ffe-87e7-41eb09393930",
+    "mask_fields": [
+      "name",
+      "photo",
+      "phone",
+      "email",
+      "national_id",
+      "address",
+      "institution"
+    ],
+    "name": "Synthetic Need Scholarship",
+    "rubric": {
+      "criteria": [
+        {
+          "id": "academic",
+          "max": 10,
+          "min": 0,
+          "weight": 0.4
+        },
+        {
+          "id": "need",
+          "max": 10,
+          "min": 0,
+          "weight": 0.4
+        },
+        {
+          "id": "statement",
+          "max": 10,
+          "min": 0,
+          "weight": 0.2
+        }
+      ],
+      "disagreement_threshold": 2.0,
+      "version": "rubric-placeholder-1"
+    },
+    "rule_version": "PLACEHOLDER-NOT-APPROVED-v1",
+    "rules": {
+      "allocation_policy": "skip_unfit",
+      "cap_per_award": "15000.00",
+      "rules": [
+        {
+          "field": "family_income",
+          "id": "income_max",
+          "message": "Family income too high",
+          "type": "max",
+          "value": 250000
+        },
+        {
+          "field": "district",
+          "id": "district",
+          "message": "District not eligible",
+          "type": "in_set",
+          "value": [
+            "Alpha",
+            "Beta",
+            "Gamma"
+          ]
+        },
+        {
+          "document": "income_certificate",
+          "id": "doc_income",
+          "message": "Income certificate required",
+          "type": "required_document"
+        },
+        {
+          "field": "submitted_on",
+          "id": "deadline",
+          "message": "Submitted after deadline",
+          "type": "date_before",
+          "value": "2026-03-31"
+        }
+      ]
+    },
+    "status": "open"
+  },
+  {
+    "budget": "30000.00",
+    "id": "7e3014f2-a705-5e0d-86a6-fded686d0593",
+    "mask_fields": [
+      "name",
+      "photo",
+      "phone",
+      "email",
+      "national_id",
+      "address",
+      "institution"
+    ],
+    "name": "Synthetic STEM Scholarship",
+    "rubric": {
+      "criteria": [
+        {
+          "id": "academic",
+          "max": 10,
+          "min": 0,
+          "weight": 0.4
+        },
+        {
+          "id": "need",
+          "max": 10,
+          "min": 0,
+          "weight": 0.4
+        },
+        {
+          "id": "statement",
+          "max": 10,
+          "min": 0,
+          "weight": 0.2
+        }
+      ],
+      "disagreement_threshold": 2.0,
+      "version": "rubric-placeholder-1"
+    },
+    "rule_version": "PLACEHOLDER-NOT-APPROVED-v1",
+    "rules": {
+      "allocation_policy": "stop_at_first_unfit",
+      "cap_per_award": "10000.00",
+      "rules": [
+        {
+          "field": "program",
+          "id": "program",
+          "message": "Programme must be STEM",
+          "type": "equals",
+          "value": "STEM"
+        },
+        {
+          "field": "submitted_on",
+          "id": "start",
+          "message": "Submitted before window",
+          "type": "date_after",
+          "value": "2026-01-01"
+        },
+        {
+          "document": "national_id",
+          "id": "doc_id",
+          "message": "ID document required",
+          "type": "required_document"
+        }
+      ]
+    },
+    "status": "open"
+  }
+]

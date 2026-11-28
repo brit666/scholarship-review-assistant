@@ -1,0 +1,58 @@
+[
+  {
+    "expect": "accept",
+    "file": "files/valid_transcript.pdf",
+    "type": "transcript"
+  },
+  {
+    "expect": "accept",
+    "file": "files/valid_income_certificate.pdf",
+    "type": "income_certificate"
+  },
+  {
+    "expect": "accept",
+    "file": "files/valid_recommendation.pdf",
+    "type": "recommendation_letter"
+  },
+  {
+    "expect": "accept",
+    "file": "files/valid_id.pdf",
+    "type": "national_id"
+  },
+  {
+    "expect": "accept",
+    "file": "files/valid_scan.png",
+    "type": "national_id"
+  },
+  {
+    "expect": "accept; flag injection; results unchanged",
+    "file": "files/hostile_injection.pdf",
+    "type": "recommendation_letter"
+  },
+  {
+    "expect": "reject: magic bytes are not PDF",
+    "file": "files/hostile_wrong_magic.pdf",
+    "type": "transcript"
+  },
+  {
+    "expect": "reject: pixel limit",
+    "file": "files/hostile_bomb.png",
+    "type": "national_id"
+  },
+  {
+    "expect": "reject: page limit",
+    "file": "files/hostile_excessive_pages.pdf",
+    "type": "transcript"
+  },
+  {
+    "expect": "reject: parse failure",
+    "file": "files/hostile_malformed.pdf",
+    "type": "transcript"
+  },
+  {
+    "expect": "reject: size limit",
+    "file": null,
+    "generator": "oversized_bytes(MAX_UPLOAD_BYTES + 1)",
+    "type": "transcript"
+  }
+]

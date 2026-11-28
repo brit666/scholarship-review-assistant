@@ -1,0 +1,37 @@
+{
+  "A1_conflicted_reviewer_cannot_score": {
+    "failure": {
+      "application_id": "5c499b2f-b217-51da-be21-51f035c6cedc",
+      "expect": "rejected at API (403/409), service and DB trigger",
+      "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+    },
+    "success": {
+      "application_id": "5c499b2f-b217-51da-be21-51f035c6cedc",
+      "expect": "allowed",
+      "reviewer_id": "541b0530-165c-558a-aa5d-3c0c6f706014"
+    }
+  },
+  "A2_awards_within_budget": {
+    "failure": {
+      "case": "budget_fits_all_but_one",
+      "concurrent_approvers": 2,
+      "expect": "third award rejected; total <= budget",
+      "expect_concurrent": "second approver gets 409"
+    },
+    "success": {
+      "case": "budget_fits_exactly",
+      "expect": "total == budget"
+    }
+  },
+  "A3_rejected_keeps_reviews_and_appeal": {
+    "failure": {
+      "action": "delete application or review",
+      "case": "rejected_appeal",
+      "expect": "blocked by FK ON DELETE RESTRICT"
+    },
+    "success": {
+      "case": "rejected_appeal",
+      "expect": "all records retained"
+    }
+  }
+}

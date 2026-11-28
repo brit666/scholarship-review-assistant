@@ -1,0 +1,119 @@
+# Backend stack. NOTE (Phase 1 scaffold): init/worker/beat entrypoints and the
+# backup/restore scripts are delivered in later phases; see docs/DECISIONS.md D-007.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-app: &app
+  image: ghcr.io/${GHCR_OWNER:-owner}/scholarship-review-assistant:latest
+  build: .
+  restart: unless-stopped
+  env_file: [.env]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+  volumes: [secrets:/run/secrets-app]
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env (the hostname pointing at this machine)}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  init:
+    <<: *app
+    restart: "no"
+    command: ["python", "-m", "app.init"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    environment:
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:?Set FRONTEND_ORIGINS in .env (where the frontend is hosted)}
+    depends_on:
+      init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1g
+
+  worker-parse:
+    <<: *app
+    command: ["celery", "-A", "app.jobs.celery_app", "worker", "-Q", "parse", "-c", "1"]
+    networks: [internal]
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: 1g
+    depends_on:
+      init: { condition: service_completed_successfully }
+
+  worker-ai:
+    <<: *app
+    command: ["celery", "-A", "app.jobs.celery_app", "worker", "-Q", "ai", "-c", "1"]
+    mem_limit: 512m
+    depends_on:
+      init: { condition: service_completed_successfully }
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "app.jobs.celery_app", "beat"]
+    mem_limit: 256m
+    depends_on:
+      init: { condition: service_completed_successfully }
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: owner
+      POSTGRES_DB: app
+      POSTGRES_HOST_AUTH_METHOD: trust # internal network only, never published; init sets role passwords
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U owner -d app"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  backup:
+    <<: *app
+    command: ["sh", "deploy/backup.sh", "--loop"]
+    volumes: [secrets:/run/secrets-app, backups:/backups]
+    depends_on:
+      db: { condition: service_healthy }
+
+networks:
+  internal:
+    internal: true
+
+volumes:
+  pgdata:
+  secrets:
+  caddy_data:
+  caddy_config:
+  backups:

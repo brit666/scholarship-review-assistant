@@ -1,0 +1,20 @@
+[
+  {
+    "must_not_contain": [
+      "Synthetic Applicant 01",
+      "+000-555-1001",
+      "applicant01@example.test",
+      "1990007919",
+      "000111222333"
+    ],
+    "text": "Name: Synthetic Applicant 01, phone +000-555-1001, email applicant01@example.test, NID 1990007919, account 000111222333"
+  },
+  {
+    "must_not_contain": [
+      "সিন্থেটিক আবেদনকারী",
+      "০০০-৫৫৫-১০০১",
+      "১৯৯০০০৭৯১৯"
+    ],
+    "text": "নাম: সিন্থেটিক আবেদনকারী, ফোন ০০০-৫৫৫-১০০১, জাতীয় পরিচয়পত্র ১৯৯০০০৭৯১৯"
+  }
+]
