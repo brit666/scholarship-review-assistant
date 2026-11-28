@@ -1,0 +1,16 @@
+.env
+secrets/
+var/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+tests/fixtures/_generated/
+playwright-report/
+test-results/
