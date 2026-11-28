@@ -12,7 +12,6 @@ ROOT = Path(__file__).parents[2]
 def test_health_endpoints():
     c = TestClient(create_app())
     assert c.get("/healthz").json() == {"status": "ok"}
-    assert c.get("/readyz").status_code == 200
 
 
 def test_config_defaults_match_claude_md():

@@ -51,7 +51,7 @@ services:
 
   worker-parse:
     <<: *app
-    command: ["celery", "-A", "app.jobs.celery_app", "worker", "-Q", "parse", "-c", "1"]
+    command: ["celery", "-A", "app.jobs.celery_app", "worker", "-Q", "parse,jobs", "-c", "1"]
     networks: [internal]
     read_only: true
     tmpfs: ["/tmp"]
@@ -61,6 +61,7 @@ services:
 
   worker-ai:
     <<: *app
+    tmpfs: ["/tmp"]
     command: ["celery", "-A", "app.jobs.celery_app", "worker", "-Q", "ai", "-c", "1"]
     mem_limit: 512m
     depends_on:
@@ -68,7 +69,8 @@ services:
 
   beat:
     <<: *app
-    command: ["celery", "-A", "app.jobs.celery_app", "beat"]
+    tmpfs: ["/tmp"]
+    command: ["celery", "-A", "app.jobs.celery_app", "beat", "-s", "/tmp/celerybeat-schedule"]
     mem_limit: 256m
     depends_on:
       init: { condition: service_completed_successfully }
@@ -81,6 +83,7 @@ services:
       POSTGRES_DB: app
       POSTGRES_HOST_AUTH_METHOD: trust # internal network only, never published; init sets role passwords
     volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [default, internal]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U owner -d app"]
       interval: 10s
@@ -92,6 +95,7 @@ services:
   redis:
     image: redis:7
     restart: unless-stopped
+    networks: [default, internal]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
