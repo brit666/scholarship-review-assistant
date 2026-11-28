@@ -1,0 +1,80 @@
+[
+  {
+    "applicant_ref": "6a5cd40d-78c5-546f-b8e4-e4f0132f0bd3",
+    "application_id": null,
+    "reason": "synthetic: relative",
+    "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+  },
+  {
+    "applicant_ref": "fd002efc-4692-5ed5-b4a6-6921b3818de1",
+    "application_id": null,
+    "reason": "synthetic: relative",
+    "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+  },
+  {
+    "applicant_ref": "9f3c527d-f4d9-5530-b382-5aada02e34fb",
+    "application_id": null,
+    "reason": "synthetic: relative",
+    "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+  },
+  {
+    "applicant_ref": "cc5f1ef1-3d64-5a89-9d76-ddec0055ccd8",
+    "application_id": null,
+    "reason": "synthetic: relative",
+    "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+  },
+  {
+    "applicant_ref": "a6a0615f-c0e5-5f55-a8b4-564a27fc7c65",
+    "application_id": null,
+    "reason": "synthetic: relative",
+    "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "ee2958da-5f91-5ee7-a487-00b6f4d7db3f",
+    "reason": "synthetic: same institution",
+    "reviewer_id": "e5e50288-8838-5bc6-8508-ac35b5fa2873"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "4a8e78e1-0472-50c8-b819-ad255f3c42f7"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "e5e50288-8838-5bc6-8508-ac35b5fa2873"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "6b8c9c1a-477a-5c08-818f-21a33d5c5ad2"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "b7b849a1-874b-5bd4-9352-b7c4a2f392b1"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "80d37945-dee4-5fdd-b2dd-1d1f6326661b"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "541b0530-165c-558a-aa5d-3c0c6f706014"
+  },
+  {
+    "applicant_ref": null,
+    "application_id": "34e15bc3-908a-5f69-98c4-520e9a532e92",
+    "reason": "synthetic: infeasibility case",
+    "reviewer_id": "a1825819-2b88-51ad-aa6c-bce482f3acff"
+  }
+]

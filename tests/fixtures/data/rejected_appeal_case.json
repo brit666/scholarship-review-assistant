@@ -1,0 +1,34 @@
+{
+  "appeal": {
+    "evidence": {
+      "documents": [
+        "transcript"
+      ],
+      "note": "synthetic corrected transcript"
+    }
+  },
+  "application_id": "94d5da29-b20f-571e-bf51-85e357169e3d",
+  "decision": {
+    "decision": "rejected",
+    "reason": "synthetic: below cut-off"
+  },
+  "expected": "reviews, scores, decision reason and appeal evidence all remain readable after rejection",
+  "reviews": [
+    {
+      "reviewer_id": "6b8c9c1a-477a-5c08-818f-21a33d5c5ad2",
+      "scores": {
+        "academic": 4,
+        "need": 5,
+        "statement": 4
+      }
+    },
+    {
+      "reviewer_id": "b7b849a1-874b-5bd4-9352-b7c4a2f392b1",
+      "scores": {
+        "academic": 5,
+        "need": 4,
+        "statement": 5
+      }
+    }
+  ]
+}

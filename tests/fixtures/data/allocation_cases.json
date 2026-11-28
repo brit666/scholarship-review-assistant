@@ -1,0 +1,119 @@
+{
+  "budget_fits_all_but_one": {
+    "budget": "29999.99",
+    "candidates": [
+      {
+        "application_id": "34e84f05-3a09-5c9c-bc6b-856577d1e8e1",
+        "mean_score": 9.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-01T00:00:00Z"
+      },
+      {
+        "application_id": "f209b7df-15d8-5a04-b3a9-e5df3fa1bcbb",
+        "mean_score": 8.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-02T00:00:00Z"
+      },
+      {
+        "application_id": "9fc12a16-0fc1-5fec-9104-ffa1bc52729b",
+        "mean_score": 7.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-03T00:00:00Z"
+      }
+    ],
+    "expected_awarded": [
+      "34e84f05-3a09-5c9c-bc6b-856577d1e8e1",
+      "f209b7df-15d8-5a04-b3a9-e5df3fa1bcbb"
+    ],
+    "expected_total": "20000.00",
+    "policy": "stop_at_first_unfit"
+  },
+  "budget_fits_exactly": {
+    "budget": "30000.00",
+    "candidates": [
+      {
+        "application_id": "639d9f13-fbde-5927-a734-d750f195fd9a",
+        "mean_score": 9.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-01T00:00:00Z"
+      },
+      {
+        "application_id": "0a6d1979-3a28-5e55-bf24-a114611c792b",
+        "mean_score": 8.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-02T00:00:00Z"
+      },
+      {
+        "application_id": "822a9b9f-6eae-5ea9-a685-33391a8d81bf",
+        "mean_score": 7.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-03T00:00:00Z"
+      }
+    ],
+    "expected_awarded": [
+      "639d9f13-fbde-5927-a734-d750f195fd9a",
+      "0a6d1979-3a28-5e55-bf24-a114611c792b",
+      "822a9b9f-6eae-5ea9-a685-33391a8d81bf"
+    ],
+    "expected_total": "30000.00",
+    "policy": "stop_at_first_unfit"
+  },
+  "score_ties_earlier_submission_then_id": {
+    "budget": "10000.00",
+    "candidates": [
+      {
+        "application_id": "2efe2441-9380-5782-9b43-bf8489167402",
+        "mean_score": 8.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-05T00:00:00Z"
+      },
+      {
+        "application_id": "6725c08c-e88f-5ddc-ac78-74e5d7cb8c62",
+        "mean_score": 8.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-02T00:00:00Z"
+      },
+      {
+        "application_id": "c3236684-48c1-56d1-bf69-313b04a0a434",
+        "mean_score": 8.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-02T00:00:00Z"
+      }
+    ],
+    "expected_awarded": [
+      "6725c08c-e88f-5ddc-ac78-74e5d7cb8c62"
+    ],
+    "expected_total": "10000.00",
+    "note": "equal scores: earlier submission beats 7; 8 and 9 tie on time so the smaller id wins",
+    "policy": "stop_at_first_unfit"
+  },
+  "skip_unfit_policy": {
+    "budget": "25000.00",
+    "candidates": [
+      {
+        "application_id": "b1d0a87a-460c-5e21-a27e-fda785a5f3d6",
+        "mean_score": 9.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-01T00:00:00Z"
+      },
+      {
+        "application_id": "aa223af9-c774-5ec1-b178-5b57dabb5adb",
+        "mean_score": 8.0,
+        "requested": "20000.00",
+        "submitted_at": "2026-02-02T00:00:00Z"
+      },
+      {
+        "application_id": "556b694d-6038-560d-b06d-cca1537f8d37",
+        "mean_score": 7.0,
+        "requested": "10000.00",
+        "submitted_at": "2026-02-03T00:00:00Z"
+      }
+    ],
+    "expected_awarded": [
+      "b1d0a87a-460c-5e21-a27e-fda785a5f3d6",
+      "556b694d-6038-560d-b06d-cca1537f8d37"
+    ],
+    "expected_total": "20000.00",
+    "policy": "skip_unfit"
+  }
+}
