@@ -10,9 +10,11 @@ FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
       tesseract-ocr tesseract-ocr-ben tesseract-ocr-eng libmagic1 poppler-utils \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 appuser
+    && useradd --create-home --uid 10001 appuser \
+    && mkdir -p /run/secrets-app /backups && chown appuser /run/secrets-app /backups
 COPY --from=build /install /usr/local
 WORKDIR /srv
+ENV PYTHONPATH=/srv PYTHONDONTWRITEBYTECODE=1
 COPY . .
 USER appuser
 EXPOSE 8000

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://localhost:8000">
+  <title>Published awards - Scholarship Review Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar"><strong>Published awards</strong> <a href="index.html">Sign in</a></header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <main>
+    <h1>Published awards</h1>
+    <p class="muted">Only the award reference, programme and amount are shown. No personal details are published.</p>
+    <form id="lookup">
+      <div class="field"><label for="sid">Scholarship ID</label><input id="sid" required maxlength="36"></div>
+      <button type="submit">Show awards</button>
+    </form>
+    <div id="awards"></div>
+  </main>
+  <footer>Proposed blueprint implementation. Not a validated product.</footer>
+  <script src="config.js"></script>
+  <script type="module" src="js/public.js"></script>
+</body>
+</html>

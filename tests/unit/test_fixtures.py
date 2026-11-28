@@ -5,9 +5,11 @@ import re
 import struct
 from collections import Counter
 from decimal import Decimal
+from pathlib import Path
 
 import generate
-from conftest import FIXTURES
+
+FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 
 def test_committed_fixtures_match_generator():
