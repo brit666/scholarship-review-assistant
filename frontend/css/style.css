@@ -1,0 +1,8 @@
+body {
+  font-family: system-ui, "Noto Sans Bengali", "Noto Sans", sans-serif;
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1rem;
+  color: #111;
+  background: #fff;
+}
