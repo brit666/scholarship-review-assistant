@@ -20,3 +20,13 @@ retention periods, and hosting size are placeholders marked `PLACEHOLDER — NOT
 ## Known fixture gaps
 
 No JPEG fixture and no Bangla-rendered PDF/image yet (DECISIONS D-002, D-003).
+
+## Phase 2 status (added)
+
+- No document upload, OCR, extraction, LLM or suggester yet (Phase 3). `suggestions` is readable but nothing writes it.
+- Database role passwords are not set (D-026); do not expose the compose network.
+- The invalid-transition counter and login limiter state are in-process / per-database only; there is no metrics endpoint yet.
+- Declaring a conflict after reviewers are assigned blocks that reviewer from scoring, but there is no un-assign/re-assign endpoint; the application then cannot reach `reviewed`.
+- `deploy/backup.sh`, restore drill, retention purge and GHCR image workflow are Phase 4 (the `backup` compose service restarts until then).
+- Reviewers see statement text as written; free text can contain identifying details that masking cannot detect.
+- Rule sets, rubric, fairness criteria, conflict policy and appeals process are placeholders, not approved.

@@ -14,3 +14,7 @@ dist/
 tests/fixtures/_generated/
 playwright-report/
 test-results/
+
+tests/e2e/node_modules/
+tests/e2e/screenshots/
+tests/e2e/test-results/

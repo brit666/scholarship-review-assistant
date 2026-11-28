@@ -29,3 +29,5 @@ jobs:
       - run: ruff check .
       - run: mypy app/domain
       - run: pytest -q
+        env:
+          TEST_OWNER_URL: postgresql+psycopg://owner:ci-only@localhost:5432/postgres

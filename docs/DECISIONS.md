@@ -19,6 +19,20 @@ Choices made where CLAUDE.md is silent, plus open items the owner must resolve (
 | D-011 | Dev compose disables `caddy` via a `disabled` profile. | Section 20.2: dev has no HTTPS. |
 | D-012 | Fixtures carry no passwords. Tests set passwords themselves. | Avoids a credential-looking constant in the repo. |
 | D-013 | The Postgres container uses `trust` auth on the internal compose network only (never published in production). `init` will set role passwords generated into the `secrets` volume. | Lets the stack start with no manual password step (section 20.1). To be revisited in Phase 2 when `init` exists. |
+| D-014 | Services use SQLAlchemy Core (`text()` with bound parameters) over the schema defined in the raw-SQL Alembic migration; `app/models` holds no ORM classes. | The schema (RLS, triggers, composite FKs) lives in SQL; ORM classes would duplicate it. Parameterised queries only, as required. |
+| D-015 | `evidence`, `masked_view` and appeal evidence are stored AES-GCM encrypted (`*_enc bytea`) instead of plain `json` columns. | Section 12 requires encrypting evidence; masked_view carries need-based data so it is encrypted too. |
+| D-016 | Ruff ignores E501 (long SQL strings) and B008 (FastAPI `Depends` defaults). | Standard FastAPI pattern; readability of SQL. |
+| D-017 | One server-held Ed25519 key signs on behalf of reviewers and committee; the signer user id is inside the signed payload. | Per-user keys need a key-distribution design the file does not specify. Proves record integrity only. |
+| D-018 | Added supporting endpoints not listed in 8.2: `GET /applications`, `GET /users`, `POST /users`, `GET /conflicts`, `GET /appeals`, `GET /award-plans/{id}`, `GET /scholarships/{id}/award-plans`, `POST /scholarships/{id}/scores-snapshots`, `POST /scholarships/{id}/publish`. Applicants may `GET /scholarships` (open ones, id/name/rule_version only). | Without them the screens in 17.5 cannot work: a snapshot id must come from somewhere, publishing needs an action, admins need user management. |
+| D-019 | `submitted -> validated` in Phase 2 means: evidence declares a `documents` list. Required documents are checked by the eligibility rules, not by validation. Uploads and scan/parse status arrive in Phase 3. | Manual entry must work end to end now. |
+| D-020 | `date_before` / `date_after` are strict (deadline day itself fails `date_before`). | Matches the names; owner may change. |
+| D-021 | Plan approval signs one decision per application in the plan: funded ones `approve`, unfunded ones `reject` (reason records rank, score, outcome, remaining budget). Unfunded applications become `rejected` and may appeal. `ineligible` is terminal (no appeal path in the state table). | Uses the section 7 state machine unchanged. |
+| D-022 | An upheld appeal creates an `appeal` plan + approved award sized `min(requested, cap)`; refused with 409 if the remaining budget is insufficient. | Keeps I2 and I10 for appeals. |
+| D-023 | Phase 2 jobs run on Celery queue `jobs`, consumed by `worker-parse` (no internet). `worker-parse` is also attached to the `internal` network together with db/redis. | Phase 1 compose left db/redis unreachable from that worker. |
+| D-024 | Login lockout: 5 failures lock the account 15 minutes (stored in `users`, works across workers). | Section 13 asks for lockout/backoff. |
+| D-025 | `scholarships` are created `open`; `draft`/`closed` exist in the schema but have no transition endpoint. Status becomes `allocated` on plan approval. | No transition API specified. |
+| D-026 | D-013 (trust auth between containers) is NOT resolved in Phase 2: the `app`/`owner` roles still have no passwords. Compromise of any app container therefore reaches the DB as the app role (and the owner role by URL). | Needs a db entrypoint that creates passwords before first start; deferred, tracked in LIMITATIONS. |
+| D-027 | Browser tests live in `tests/e2e` (Playwright, npm tooling) and run against a fresh dev stack; they are not in CI yet. | Keeps `frontend/` npm-free. |
 
 ## Open items (owner must resolve; do not guess)
 
