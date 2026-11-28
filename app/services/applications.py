@@ -99,8 +99,16 @@ def get_view(ctx: Ctx, application_id: uuid.UUID) -> dict[str, Any]:
             raise Forbidden("You are not assigned to this application.")
         masked = unseal(ctx, "application_masked_view", row["id"], row["masked_view_enc"])
         audit.write(ctx, "application.read_masked", "application", application_id)
+        rubric = get_scholarship(ctx, row["scholarship_id"])["rubric"]
+        mine = ctx.conn.execute(
+            text("SELECT weighted_total, signed_at FROM reviews WHERE application_id = :a AND reviewer_id = :r"
+                 " AND tenant_id = :t"),
+            {"a": application_id, "r": ctx.actor, "t": ctx.tenant_id},
+        ).mappings().first()
         return {"id": base["id"], "scholarship_id": base["scholarship_id"], "status": base["status"],
-                "version": base["version"], "masked_view": masked}
+                "version": base["version"], "masked_view": masked, "rubric": rubric,
+                "my_review": None if mine is None else {"weighted_total": str(mine["weighted_total"]),
+                                                        "signed_at": mine["signed_at"].isoformat()}}
     if ctx.role == "committee":
         evidence = unseal(ctx, "application_evidence", row["id"], row["evidence_enc"])
         audit.write(ctx, "application.read_evidence", "application", application_id)  # sensitive read (section 13)
