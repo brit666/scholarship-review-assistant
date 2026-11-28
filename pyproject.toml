@@ -56,6 +56,8 @@ extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+# B008: FastAPI dependency injection uses Depends() in defaults. E501: long SQL strings; see docs/DECISIONS.md D-016.
+ignore = ["B008", "E501"]
 
 [tool.mypy]
 python_version = "3.12"
