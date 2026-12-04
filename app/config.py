@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     gemini_model: str = ""
     openrouter_api_key: str = ""
     openrouter_model: str = ""
+    ollama_url: str = "http://host.docker.internal:11434"
+    ollama_model: str = "qwen2.5:3b"
 
     # advanced
     ocr_enabled: bool = True

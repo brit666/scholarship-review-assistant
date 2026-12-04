@@ -4,6 +4,7 @@ var/
 __pycache__/
 *.pyc
 .venv/
+.venv-p3/
 venv/
 .pytest_cache/
 .mypy_cache/
