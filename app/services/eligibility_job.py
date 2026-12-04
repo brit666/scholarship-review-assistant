@@ -12,6 +12,7 @@ from app import audit
 from app.db import Ctx
 from app.domain.eligibility import evaluate
 from app.errors import Conflict, InvalidInput
+from app.services import documents
 from app.services.common import get_application, get_scholarship, transition_application, unseal
 from app.services.jobs import JobFailure, create_job
 
@@ -40,8 +41,13 @@ def run(ctx: Ctx, job: dict[str, Any]) -> dict[str, Any]:
         # replay / already processed: report the stored result, change nothing
         return {"application_id": str(application_id), "status": app["status"]}
     evidence = unseal(ctx, "application_evidence", app["id"], app["evidence_enc"])
-    if not isinstance(evidence.get("documents"), list):
-        raise JobFailure("VALIDATION_FAILED")  # manual entry must declare its documents (uploads arrive in Phase 3)
+    if documents.pending_documents(ctx, application_id):
+        raise JobFailure("DOCUMENTS_NOT_READY")  # uploaded files are still being scanned/parsed
+    # manual evidence + CONFIRMED document fields only; suggested values never count (I8, I9)
+    declared = isinstance(evidence.get("documents"), list)
+    evidence = documents.confirmed_evidence(ctx, application_id, evidence)
+    if not declared and not evidence["documents"]:
+        raise JobFailure("VALIDATION_FAILED")  # neither declared documents nor accepted uploads
     transition_application(ctx, application_id, "validated")
     result = evaluate(evidence, {**sch["rules"], "rule_version": sch["rule_version"]})
     target = "eligible" if result.passed else "ineligible"

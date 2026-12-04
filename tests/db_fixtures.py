@@ -22,7 +22,7 @@ TEST_PASSWORD = "Test-Password-123"
 _HASH = hash_password(TEST_PASSWORD)  # hashed once; argon2 is deliberately slow
 
 TABLES = (
-    "outbox, jobs, appeals, decisions, awards, award_plans, scores_snapshots, suggestions, extractions, documents,"
+    "ai_cache, ai_usage, outbox, jobs, appeals, decisions, awards, award_plans, scores_snapshots, suggestions, extractions, documents,"
     " reviews, reviewer_assignments, conflicts, scholarship_applications, scholarships, auth_tokens, users, tenants,"
     " audit_events"
 )

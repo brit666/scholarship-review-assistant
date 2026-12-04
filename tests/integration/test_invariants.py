@@ -150,7 +150,7 @@ def test_i6_rls_is_forced_on_every_tenant_table(owner_engine):
         rows = c.execute(text(
             "SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity FROM pg_class c"
             " JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname <> 'alembic_version'")).all()
-    assert len(rows) == 19  # tenants + 18 tenant tables
+    assert len(rows) == 21  # tenants + 18 tenant tables + ai_usage + ai_cache
     assert all(rls and forced for _, rls, forced in rows), [r[0] for r in rows if not (r[1] and r[2])]
 
 
@@ -218,11 +218,17 @@ def test_i8_suggestions_are_advisory_and_inert(client, world, owner_engine):
 def test_i8_no_decision_path_reads_the_suggestions_or_extractions_tables():
     offenders = []
     for path in (ROOT / "app" / "services").rglob("*.py"):
-        if re.search(r"\b(suggestions|extractions)\b", path.read_text(encoding="utf-8")):
+        src = path.read_text(encoding="utf-8")
+        if path.name != "documents.py" and re.search(r"\b(suggestions|extractions)\b", src):
+            offenders.append(path.name)
+        if re.search(r"FROM\s+suggestions", src):  # nothing in services ever reads suggestions
             offenders.append(path.name)
     for path in (ROOT / "app" / "domain").rglob("*.py"):
         if re.search(r"suggest|extraction", path.read_text(encoding="utf-8"), re.I):
             offenders.append(path.name)
+    docs = (ROOT / "app" / "services" / "documents.py").read_text(encoding="utf-8")
+    # the only extraction data that reaches eligibility is explicitly human-confirmed
+    assert 'f.get("status") == "confirmed"' in docs
     assert offenders == []
 
 

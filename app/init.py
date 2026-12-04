@@ -19,7 +19,7 @@ from app.security.keys import ensure_keys
 
 
 def preflight(s: Settings, admin_exists: bool) -> list[str]:
-    """Return one plain-English line per problem. (The AI provider key check is added in Phase 3.)"""
+    """Return one plain-English line per problem, including the selected AI provider's key."""
     problems = []
     if not s.api_domain.strip():
         problems.append("API_DOMAIN is empty. Put the hostname that points at this machine into .env.")
@@ -28,6 +28,17 @@ def preflight(s: Settings, admin_exists: bool) -> list[str]:
                         "(for example https://yourname.github.io, no path, no trailing slash).")
     if "*" in s.cors_origins:
         problems.append("FRONTEND_ORIGINS must list exact origins; '*' is not allowed.")
+    provider = s.ai_provider.strip().lower()
+    if provider == "gemini" and not s.gemini_api_key.strip():
+        problems.append("GEMINI_API_KEY is empty. Get a key from Google AI Studio and paste it into .env "
+                        "(or set AI_PROVIDER=openrouter and fill OPENROUTER_API_KEY and OPENROUTER_MODEL).")
+    elif provider == "openrouter":
+        if not s.openrouter_api_key.strip():
+            problems.append("OPENROUTER_API_KEY is empty. It is required when AI_PROVIDER=openrouter.")
+        if not s.openrouter_model.strip():
+            problems.append("OPENROUTER_MODEL is empty. It is required when AI_PROVIDER=openrouter.")
+    elif provider not in ("gemini", "openrouter", "ollama"):
+        problems.append("AI_PROVIDER must be gemini, openrouter or ollama.")
     if not admin_exists:
         if not s.admin_email.strip():
             problems.append("ADMIN_EMAIL is empty. It is needed once, to create the first admin account.")

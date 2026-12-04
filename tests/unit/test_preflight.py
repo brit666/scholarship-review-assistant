@@ -4,7 +4,7 @@ from app.init import preflight
 
 def s(**kw):
     base = dict(api_domain="api.example.test", frontend_origins="https://x.github.io", admin_email="a@example.test",
-                admin_password="a-long-enough-password", _env_file=None)
+                admin_password="a-long-enough-password", gemini_api_key="test-key", _env_file=None)
     base.update(kw)
     return Settings(**base)
 
@@ -26,3 +26,11 @@ def test_admin_credentials_only_required_while_no_admin_exists():
 
 def test_wildcard_origin_is_refused():
     assert any("exact" in p for p in preflight(s(frontend_origins="*"), True))
+
+
+def test_selected_provider_key_is_named():
+    assert any("GEMINI_API_KEY" in p for p in preflight(s(gemini_api_key=""), True))
+    assert preflight(s(ai_provider="openrouter", gemini_api_key="", openrouter_api_key="k", openrouter_model="m/x"), True) == []
+    probs = preflight(s(ai_provider="openrouter", gemini_api_key=""), True)
+    assert any("OPENROUTER_API_KEY" in p for p in probs) and any("OPENROUTER_MODEL" in p for p in probs)
+    assert any("AI_PROVIDER" in p for p in preflight(s(ai_provider="fake"), True))

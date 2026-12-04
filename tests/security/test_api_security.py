@@ -96,6 +96,12 @@ MATRIX = [
     ("POST", f"/api/v1/applications/{U}/appeals", {"applicant"}, {"expected_version": 1, "evidence": {}}),
     ("GET", "/api/v1/appeals", {"committee"}, None),
     ("GET", f"/api/v1/applications/{U}/suggestions", {"admin", "committee"}, None),
+    ("POST", f"/api/v1/applications/{U}/documents", {"applicant"}, None),
+    ("GET", f"/api/v1/applications/{U}/documents", {"applicant", "committee"}, None),
+    ("GET", f"/api/v1/documents/{U}/extraction", {"applicant", "committee"}, None),
+    ("POST", f"/api/v1/documents/{U}/extraction/confirm", {"applicant", "committee"},
+     {"expected_version": 1, "values": {"cgpa": 3.5}}),
+    ("GET", f"/api/v1/documents/{U}/download", {"applicant", "committee"}, None),
     ("POST", "/api/v1/p40/eligibility-checks", {"committee"}, {"application_id": U, "rule_version": "v"}),
     ("POST", "/api/v1/p40/award-plans", {"committee"}, {"scholarship_id": U, "reviewed_scores_snapshot": U}),
     ("POST", "/api/v1/reviews", {"committee"}, {"resource_id": U, "expected_version": 1, "decision": "approve", "reason": "r"}),
@@ -231,8 +237,9 @@ def test_idempotency_key_reuses_the_job_and_rejects_a_different_request(client, 
     other = client.post("/api/v1/p40/eligibility-checks", json={**body, "application_id": b["id"]}, headers=h)
     assert other.status_code == 409
     with tenant_ctx(world.tenant_id, None, "system") as ctx:
-        assert ctx.conn.execute(text("SELECT count(*) FROM jobs")).scalar() == 1
-        assert ctx.conn.execute(text("SELECT count(*) FROM outbox")).scalar() == 1
+        assert ctx.conn.execute(text("SELECT count(*) FROM jobs WHERE kind = 'eligibility_check'")).scalar() == 1
+        assert ctx.conn.execute(text(
+            "SELECT count(*) FROM outbox o JOIN jobs j ON j.id = o.job_id WHERE j.kind = 'eligibility_check'")).scalar() == 1
     # without a key, the same request still maps to the same job
     r3 = client.post("/api/v1/p40/eligibility-checks", json={**body, "application_id": b["id"]}, headers=f.committee)
     r4 = client.post("/api/v1/p40/eligibility-checks", json={**body, "application_id": b["id"]}, headers=f.committee)
@@ -353,7 +360,7 @@ def test_outbox_is_at_least_once(client, world):
     with pytest.raises(ConnectionError):
         dispatch_outbox(broker_down)
     sent: list[dict] = []
-    assert dispatch_outbox(sent.append) == 1  # nothing was lost: the row was still undispatched
+    assert dispatch_outbox(sent.append) == 2  # nothing lost: suggest job (from submit) + eligibility job
     assert dispatch_outbox(sent.append) == 0  # and it is not sent again once marked
     with tenant_ctx(world.tenant_id, None, "system") as ctx:
         assert ctx.conn.execute(text("SELECT count(*) FROM outbox WHERE dispatched_at IS NULL")).scalar() == 0
@@ -368,8 +375,9 @@ def test_job_and_outbox_rows_are_created_atomically(client, world, monkeypatch):
     with pytest.raises(RuntimeError):
         client.post("/api/v1/p40/eligibility-checks", json={"application_id": app["id"], "rule_version": "TEST-v1"}, headers=f.committee)
     with tenant_ctx(world.tenant_id, None, "system") as ctx:
-        assert ctx.conn.execute(text("SELECT count(*) FROM jobs")).scalar() == 0
-        assert ctx.conn.execute(text("SELECT count(*) FROM outbox")).scalar() == 0
+        assert ctx.conn.execute(text("SELECT count(*) FROM jobs WHERE kind = 'eligibility_check'")).scalar() == 0
+        assert ctx.conn.execute(text(
+            "SELECT count(*) FROM outbox o JOIN jobs j ON j.id = o.job_id WHERE j.kind = 'eligibility_check'")).scalar() == 0
 
 
 def test_every_state_change_writes_an_audit_event_and_reads_of_evidence_are_audited(client, world, owner_engine):

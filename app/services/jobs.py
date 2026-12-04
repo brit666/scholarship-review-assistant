@@ -25,6 +25,10 @@ class JobFailure(Exception):
         self.code = code
 
 
+# Which Celery queue runs each kind: parse worker has no internet; the ai worker is the only one that calls a provider.
+JOB_QUEUES = {"document_parse": "parse", "document_extract": "ai", "suggest": "ai"}
+
+
 def create_job(
     ctx: Ctx, kind: str, input_ref: str, params: dict[str, Any], idempotency_key: str | None, auto_key: str
 ) -> dict[str, Any]:
@@ -50,7 +54,8 @@ def create_job(
     ctx.conn.execute(
         text("INSERT INTO outbox (tenant_id, actor, job_id, payload) VALUES (:t, :a, :j, CAST(:p AS jsonb))"),
         {"t": ctx.tenant_id, "a": ctx.actor, "j": job_id,
-         "p": json.dumps({"job_id": str(job_id), "tenant_id": str(ctx.tenant_id)})},
+         "p": json.dumps({"job_id": str(job_id), "tenant_id": str(ctx.tenant_id),
+                         "queue": JOB_QUEUES.get(kind, "jobs")})},
     )
     audit.write(ctx, f"job.create.{kind}", "job", job_id)
     return {"job_id": str(job_id), "params": params, "created": True}
@@ -74,9 +79,11 @@ Handler = Callable[[Ctx, dict[str, Any]], dict[str, Any]]
 
 
 def _handlers() -> dict[str, Handler]:
-    from app.services import eligibility_job, plans
+    from app.services import documents, eligibility_job, plans
 
-    return {"eligibility_check": eligibility_job.run, "award_plan": plans.run_plan_job}
+    return {"eligibility_check": eligibility_job.run, "award_plan": plans.run_plan_job,
+            "document_parse": documents.run_parse, "document_extract": documents.run_extract,
+            "suggest": documents.run_suggest}
 
 
 def run_job(tenant_id: uuid.UUID, job_id: uuid.UUID) -> str:
@@ -155,7 +162,8 @@ def dispatch_outbox(send: Callable[[dict[str, Any]], None], batch: int = 50) -> 
         rows = conn.execute(text("SELECT * FROM outbox_pending(:n)"), {"n": batch}).mappings().all()
     sent = 0
     for r in rows:
-        send({"job_id": str(r["job_id"]), "tenant_id": str(r["tenant_id"])})
+        send({"job_id": str(r["job_id"]), "tenant_id": str(r["tenant_id"]),
+              "queue": (r["payload"] or {}).get("queue", "jobs")})
         with plain_conn() as conn:  # a crash between send and mark means a duplicate send, never a lost job
             conn.execute(text("SELECT outbox_mark_dispatched(:i)"), {"i": r["id"]})
         sent += 1

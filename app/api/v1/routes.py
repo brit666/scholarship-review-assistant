@@ -5,9 +5,10 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, Header, Request, Response
+from fastapi import APIRouter, Depends, File, Form, Header, Request, Response, UploadFile
 
 from app.api.deps import ctx_for
+from app.config import get_settings
 from app.db import plain_conn, tenant_ctx
 from app.errors import Forbidden, InvalidInput, NotFound
 from app.schemas.requests import (
@@ -15,6 +16,7 @@ from app.schemas.requests import (
     ApplicationIn,
     ApproveIn,
     AwardPlanIn,
+    ConfirmExtractionIn,
     ConflictIn,
     DecisionIn,
     EligibilityCheckIn,
@@ -27,7 +29,7 @@ from app.schemas.requests import (
 from app.security import auth
 from app.security.auth import Principal
 from app.security.rbac import current_principal, require
-from app.services import admin, applications, eligibility_job, jobs, plans
+from app.services import admin, applications, documents, eligibility_job, jobs, plans
 
 router = APIRouter(prefix="/api/v1")
 
@@ -206,11 +208,61 @@ def list_appeals(request: Request, p: Principal = Depends(require("committee")))
         return applications.list_appeals(ctx)
 
 
+@router.post("/applications/{application_id}/documents", status_code=202)
+async def upload_document(
+    application_id: uuid.UUID, request: Request, doc_type: str = Form(max_length=40), file: UploadFile = File(...),
+    p: Principal = Depends(require("applicant")),
+) -> dict[str, Any]:
+    """Multipart upload. Reads at most MAX_UPLOAD_BYTES + 1; never parses the file in this process."""
+    limit = get_settings().max_upload_bytes
+    data = await file.read(limit + 1)  # the client filename and content type are ignored
+    with ctx_for(request, p) as ctx:
+        return documents.upload(ctx, application_id, doc_type, data)
+
+
+@router.get("/applications/{application_id}/documents")
+def list_documents(
+    application_id: uuid.UUID, request: Request, p: Principal = Depends(require("applicant", "committee"))
+) -> list[dict[str, Any]]:
+    with ctx_for(request, p) as ctx:
+        return documents.list_documents(ctx, application_id)
+
+
+@router.get("/documents/{document_id}/extraction")
+def get_extraction(
+    document_id: uuid.UUID, request: Request, p: Principal = Depends(require("applicant", "committee"))
+) -> dict[str, Any]:
+    """Advisory suggestions with confidence and source spans. Nothing here is used until a human confirms it."""
+    with ctx_for(request, p) as ctx:
+        return documents.get_extraction(ctx, document_id)
+
+
+@router.post("/documents/{document_id}/extraction/confirm")
+def confirm_extraction(
+    document_id: uuid.UUID, body: ConfirmExtractionIn, request: Request,
+    p: Principal = Depends(require("applicant", "committee")),
+) -> dict[str, Any]:
+    with ctx_for(request, p) as ctx:
+        return documents.confirm_extraction(ctx, document_id, body.values, body.expected_version)
+
+
+@router.get("/documents/{document_id}/download")
+def download_document(
+    document_id: uuid.UUID, request: Request, p: Principal = Depends(require("applicant", "committee"))
+) -> Response:
+    with ctx_for(request, p) as ctx:
+        data, _mime = documents.download(ctx, document_id)
+    # fixed safe content type + attachment + nosniff, never the stored/declared type (section 11.1)
+    return Response(data, media_type="application/octet-stream", headers={
+        "Content-Disposition": 'attachment; filename="document.bin"', "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store"})
+
+
 @router.get("/applications/{application_id}/suggestions")
 def suggestions(
     application_id: uuid.UUID, request: Request, p: Principal = Depends(require("admin", "committee"))
 ) -> dict[str, Any]:
-    """Advisory only (I8). Phase 2 has no producer; the table is read as-is."""
+    """Advisory only (I8). Produced by the scikit-learn suggester job; never an input to any decision."""
     with ctx_for(request, p) as ctx:
         from sqlalchemy import text
 

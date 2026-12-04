@@ -38,6 +38,7 @@ services:
 
   api:
     <<: *app
+    volumes: ["secrets:/run/secrets-app", "objects:/var/lib/objects"]
     environment:
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:?Set FRONTEND_ORIGINS in .env (where the frontend is hosted)}
     depends_on:
@@ -52,6 +53,7 @@ services:
   worker-parse:
     <<: *app
     command: ["celery", "-A", "app.jobs.celery_app", "worker", "-Q", "parse,jobs", "-c", "1"]
+    volumes: ["secrets:/run/secrets-app", "objects:/var/lib/objects:ro"]
     networks: [internal]
     read_only: true
     tmpfs: ["/tmp"]
@@ -107,7 +109,7 @@ services:
   backup:
     <<: *app
     command: ["sh", "deploy/backup.sh", "--loop"]
-    volumes: [secrets:/run/secrets-app, backups:/backups]
+    volumes: [secrets:/run/secrets-app, backups:/backups, "objects:/var/lib/objects:ro"]
     depends_on:
       db: { condition: service_healthy }
 
@@ -117,6 +119,7 @@ networks:
 
 volumes:
   pgdata:
+  objects:
   secrets:
   caddy_data:
   caddy_config:

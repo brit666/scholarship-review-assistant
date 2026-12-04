@@ -50,7 +50,7 @@ def parse_json_object(raw: str) -> dict[str, Any]:
     return data
 
 
-def call_with_retries(
+def call_with_retries[T](
     fn: Callable[[], T], attempts: int = 3, base_delay: float = 1.0, sleep: Callable[[float], None] = time.sleep
 ) -> T:
     """Max 3 attempts, exponential backoff with jitter, only on 429/5xx/timeout class errors."""

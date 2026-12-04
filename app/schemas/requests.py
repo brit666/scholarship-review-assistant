@@ -87,3 +87,8 @@ class ScoresIn(Strict):
 class AppealIn(Strict):
     expected_version: int = Field(ge=1)
     evidence: dict[str, Any]
+
+
+class ConfirmExtractionIn(Strict):
+    expected_version: int = Field(ge=1)
+    values: dict[Annotated[str, StringConstraints(max_length=40)], Annotated[str, StringConstraints(max_length=64)] | Score]

@@ -40,4 +40,4 @@ def run_job_task(self: Any, tenant_id: str, job_id: str) -> str:
 def dispatch_outbox_task() -> int:
     from app.services.jobs import dispatch_outbox
 
-    return dispatch_outbox(lambda p: run_job_task.apply_async(args=[p["tenant_id"], p["job_id"]], queue="jobs"))
+    return dispatch_outbox(lambda p: run_job_task.apply_async(args=[p["tenant_id"], p["job_id"]], queue=p.get("queue", "jobs")))

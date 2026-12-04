@@ -53,6 +53,9 @@ def submit(ctx: Ctx, scholarship_id: uuid.UUID, evidence: dict[str, Any], reques
         },
     )
     audit.write(ctx, "application.submit", "application", app_id, None, {"status": "submitted"})
+    from app.services import documents
+
+    documents.request_suggestion(ctx, app_id)  # advisory only; a failure here is a manual route, never a blocker
     return {"id": str(app_id), "status": "submitted", "version": 1}
 
 

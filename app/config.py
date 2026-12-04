@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     openrouter_model: str = ""
     ollama_url: str = "http://host.docker.internal:11434"
     ollama_model: str = "qwen2.5:3b"
+    object_store_dir: str = "/var/lib/objects"
+    suggester_model_path: str = "/srv/models/suggester-tfidf-lr-v1.joblib"
 
     # advanced
     ocr_enabled: bool = True
