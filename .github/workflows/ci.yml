@@ -11,7 +11,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: owner
-          POSTGRES_PASSWORD: ci-only
+          POSTGRES_HOST_AUTH_METHOD: trust  # same as docker-compose: the app role has no password
           POSTGRES_DB: app
         ports: ["5432:5432"]
         options: >-
@@ -30,4 +30,4 @@ jobs:
       - run: mypy app/domain
       - run: pytest -q
         env:
-          TEST_OWNER_URL: postgresql+psycopg://owner:ci-only@localhost:5432/postgres
+          TEST_OWNER_URL: postgresql+psycopg://owner@localhost:5432/postgres
