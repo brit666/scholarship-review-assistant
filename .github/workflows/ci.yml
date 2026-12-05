@@ -24,10 +24,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y libmagic1 tesseract-ocr tesseract-ocr-ben tesseract-ocr-eng
+      - run: sudo apt-get update && sudo apt-get install -y libmagic1 tesseract-ocr tesseract-ocr-ben tesseract-ocr-eng postgresql-client
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: mypy app/domain
       - run: pytest -q
         env:
           TEST_OWNER_URL: postgresql+psycopg://owner@localhost:5432/postgres
+      - name: Compose files are valid
+        run: |
+          cp .env.example .env
+          API_DOMAIN=x.example FRONTEND_ORIGINS=https://x.example docker compose config -q
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml config -q
+      - name: Shell scripts parse
+        run: sh -n start.sh && sh -n deploy/backup.sh && sh -n deploy/restore.sh && sh -n deploy/restore_inner.sh

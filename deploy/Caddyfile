@@ -2,11 +2,14 @@
 	request_body {
 		max_size {$MAX_UPLOAD_BYTES:5242880}
 	}
+	# ">" defers the header until the upstream answered and REPLACES its value, so a header is never sent twice.
+	# This also covers responses Caddy generates itself (413 too large, 502 when the API is down).
 	header {
-		Strict-Transport-Security "max-age=31536000"
-		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
-		Referrer-Policy "no-referrer"
+		>Strict-Transport-Security "max-age=31536000"
+		>X-Content-Type-Options "nosniff"
+		>X-Frame-Options "DENY"
+		>Referrer-Policy "no-referrer"
+		-Server
 	}
 	reverse_proxy api:8000
 }

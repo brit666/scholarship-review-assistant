@@ -62,5 +62,9 @@ Every access also checks tenant and object-level ownership (OWASP API1), not onl
 | Frontend XSS from API data | `textContent` only, strict CSP | 2 |
 | Origin abuse | Exact-origin CORS allowlist, no wildcard | 2 |
 | Lost keys / backups leaking keys | Separate key files; backup archive contains keys, documented | 4 |
+| Concurrent duplicates (same idempotency key, double score, double approval, one job delivered twice) | Unique constraints, row locks, compare-and-swap; `tests/security/test_races.py` | 4 |
+| Restore with wrong keys or altered rows | `scripts/verify_restore.py` re-verifies every signature; tested | 4 |
+| Container compromise reaching the database | Only partly mitigated: no DB passwords between containers (D-026); parse worker has no internet | 4 (open) |
+| Duplicate security headers behind the proxy | Caddy replaces them; live contract test | 4 |
 
 Fixtures for these cases live in `tests/fixtures/` (section 14).
