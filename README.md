@@ -170,6 +170,41 @@ It restores the database, uploaded files and keys, starts the stack, and re-runs
 
 An honest list of what is not validated or finished, including the placeholder committee rules and the absence of any fairness or accuracy evidence: [docs/LIMITATIONS.md](docs/LIMITATIONS.md). Build rules: [CLAUDE.md](CLAUDE.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## 9. Sample data (optional)
+
+The app starts empty. To click through the whole workflow right away, load invented sample data. This is optional, never runs automatically, and is safe to run twice (anything that already exists is skipped).
+
+Start the stack first (the workers must be running), then run:
+
+```
+docker compose run --rm api python scripts/seed_sample.py --base-url http://api:8000
+```
+
+It reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`. If you already removed `ADMIN_PASSWORD` from `.env`, add `--admin-password 'your-admin-password'`. On the dev stack you can also run it from your own machine: `python scripts/seed_sample.py --base-url http://localhost:8000 --admin-email you@example.org --admin-password '...'`.
+
+What it creates, all invented:
+
+- 1 committee user, 5 reviewers and 10 applicants.
+- 1 scholarship, "Sample Merit Scholarship", with a budget of 100000, sample eligibility rules (GPA at least 3.5, family income at most 600000, transcript required) and a three-criterion scoring rubric. The rule version is `SAMPLE-NOT-APPROVED-v1`.
+- 8 applications: 5 eligible and 3 ineligible (low GPA, high income, missing transcript).
+- 1 declared reviewer conflict (reviewer1 and applicant03), which the reviewer assignment respects.
+- Reviewer assignments and signed scores for the eligible applications, one of them with a wide disagreement on purpose.
+- The five eligible applicants request 25000 each, which is more than the budget, so the budget limit is visible when you create an award plan.
+
+Sample logins (every sample user has the same password, `Sample-Passw0rd!`; pass `--password` to choose another):
+
+| Role | Email |
+|---|---|
+| Committee | `committee@sample.test` |
+| Reviewers | `reviewer1@sample.test` to `reviewer5@sample.test` |
+| Applicants | `applicant01@sample.test` to `applicant10@sample.test` |
+
+The default password is public in this repository, so use `--password` on any install that is reachable from the internet.
+
+Add `--documents` to also create two more applications (applicant09 and applicant10) with uploaded sample files. They stay in "submitted" so you can watch the AI extraction (needs your provider key), confirm the extracted values, and then run the eligibility check as committee.
+
+The script stops before the award plan so you can do the committee steps yourself: log in as `committee@sample.test`, create a score snapshot, generate an award plan, approve it, and publish the result.
+
 ## Developing
 
 ```
