@@ -1,6 +1,7 @@
 import { api, pollJob } from "./api.js";
 import { renderTopbar, report, requireRole } from "./auth.js";
 import { $, button, clear, field, guarded, h, renderValue, setStatus, shortId, table } from "./dom.js";
+import { documentsPanel } from "./documents.js";
 
 requireRole("committee");
 renderTopbar("Committee");
@@ -130,6 +131,7 @@ async function viewApp(id) {
     h("p", { text: "Assigned reviewers: " + (a.assignments.length ? a.assignments.map((x) => shortId(x.reviewer_id) + " (" + x.status + ")").join(", ") : "none") }),
     a.decision ? h("p", { text: "Decision: " + a.decision.decision + " - " + a.decision.reason }) : null,
     h("h4", { text: "Evidence" }), renderValue(a.evidence));
+  panel.append(await documentsPanel(a.id, { appStatus: a.status }));
   if (a.status === "proposed" || a.status === "appealed") {
     panel.append(field("Reason for the decision", reason),
       h("div", { class: "row" },

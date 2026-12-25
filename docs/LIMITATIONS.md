@@ -15,7 +15,7 @@ No JPEG fixture and no Bangla-rendered PDF/image yet (DECISIONS D-002, D-003).
 
 ## Phase 2 status (added)
 
-- No document upload, OCR, extraction, LLM or suggester yet (Phase 3). `suggestions` is readable but nothing writes it.
+- Document upload and extraction review are in the applicant and committee pages (`frontend/js/documents.js`). Extracted values are advisory until a person confirms them. Upload is open only while the application is `submitted`. The page does not poll: press Refresh to see parse and extraction progress.
 - Database role passwords are not set (D-026); do not expose the compose network.
 - The invalid-transition counter and login limiter state are in-process / per-database only; there is no metrics endpoint yet.
 - Declaring a conflict after reviewers are assigned blocks that reviewer from scoring, but there is no un-assign/re-assign endpoint; the application then cannot reach `reviewed`.

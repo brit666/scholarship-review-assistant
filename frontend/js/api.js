@@ -44,12 +44,16 @@ export function describe(err) {
 
 export async function api(method, path, { body, headers = {}, auth = true } = {}) {
   const h = { ...headers };
-  if (body !== undefined) h["Content-Type"] = "application/json";
+  // FormData (file uploads) keeps the browser's own multipart Content-Type; everything else is JSON.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) h["Content-Type"] = "application/json";
   const session = getSession();
   if (auth && session) h["Authorization"] = "Bearer " + session.token;
   let res;
   try {
-    res = await fetch(BASE + path, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined });
+    let payload;
+    if (body !== undefined) payload = isForm ? body : JSON.stringify(body);
+    res = await fetch(BASE + path, { method, headers: h, body: payload });
   } catch {
     throw new ApiError(0, { message: "Cannot reach the server. Check your connection and the API address in config.js." });
   }

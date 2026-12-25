@@ -1,6 +1,7 @@
 import { api } from "./api.js";
 import { renderTopbar, report, requireRole } from "./auth.js";
 import { $, button, clear, guarded, h, renderValue, setStatus, shortId, table } from "./dom.js";
+import { documentsPanel } from "./documents.js";
 
 requireRole("applicant");
 renderTopbar("Applicant");
@@ -49,6 +50,7 @@ async function openApplication(id) {
       h("p", {}, "Reason: ", a.decision.reason));
   }
   panel.append(h("h3", { text: "What you submitted" }), renderValue(a.evidence));
+  panel.append(await documentsPanel(a.id, { canUpload: true, appStatus: a.status }));
   if (a.status === "rejected") {
     const note = h("textarea", { id: "appeal-note", maxlength: 3000 });
     panel.append(

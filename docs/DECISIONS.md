@@ -50,6 +50,7 @@ Choices made where CLAUDE.md is silent, plus open items the owner must resolve (
 | D-042 | `frontend/` and `docs/` are no longer in `.dockerignore`. | Tests that read them failed inside the container, so `docker compose run --rm api pytest -q` was not green. They are small static files. |
 | D-043 | Container tests are static contract tests over `docker-compose.yml`, the Dockerfile and the wrappers, plus a live check that runs only when `STACK_URL` is set. Backup/restore tests skip unless `pg_dump`/`pg_restore` match the server's major version; CI installs the matching client. | The suite must run both in a container and in CI without Docker-in-Docker. |
 | D-044 | Scope of this change: hosting, wrappers, backup/restore, workflows, README, limitations, race and security tests. **Not done:** retention policy and purge job, telemetry and latency/cost measurement, fresh-machine test, owner acceptance of numeric targets. Recorded in LIMITATIONS. | Outside the task's scope; the Phase 4 gate is therefore not fully met. |
+| D-045 | Document UI (`frontend/js/documents.js`, shared by applicant and committee pages): upload only while `submitted`; the confirm form is prefilled with each suggestion and sends only non-empty fields, so confirming unchanged suggestions is an explicit human action; no polling (Refresh button). `api.js` sends `FormData` without a JSON Content-Type. | Section 17.5 asks for job polling only for long-running actions; upload status is a list refresh. |
 
 ## Open items (owner must resolve; do not guess)
 
