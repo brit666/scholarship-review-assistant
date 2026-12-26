@@ -228,6 +228,18 @@ def get_extraction(ctx: Ctx, document_id: uuid.UUID) -> dict[str, Any]:
     }
 
 
+def _coerce_numeric(doc_type: str, field: str, value: Any) -> Any:
+    """Web forms send numbers as text. Turn text into a number for number/integer fields only.
+
+    Text that is not a plain number is returned unchanged and then fails validation as before."""
+    if isinstance(value, str) and FIELD_SPECS[doc_type][field]["type"] in ("number", "integer"):
+        try:
+            return float(value.strip())
+        except ValueError:
+            return value
+    return value
+
+
 def confirm_extraction(ctx: Ctx, document_id: uuid.UUID, values: dict[str, Any], expected_version: int) -> dict[str, Any]:
     """A human confirms or manually enters field values. This is the only way extracted data becomes usable (I8)."""
     doc = _doc(ctx, document_id)
@@ -246,7 +258,7 @@ def confirm_extraction(ctx: Ctx, document_id: uuid.UUID, values: dict[str, Any],
         raise InvalidInput(f"values must be a non-empty subset of: {', '.join(allowed)}")
     fields = dict(ex["fields"])
     for name, value in values.items():
-        checked = check_value(doc["doc_type"], name, value)
+        checked = check_value(doc["doc_type"], name, _coerce_numeric(doc["doc_type"], name, value))
         if not checked.ok:
             raise InvalidInput(f"{name}: not a valid value ({checked.reason}).")
         prior = fields.get(name, {})

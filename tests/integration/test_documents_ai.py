@@ -87,6 +87,20 @@ def test_confirm_is_version_checked_and_validated(client, world, provider):
     assert client.post(url, headers=h, json={"expected_version": 1, "values": {"cgpa": 3.7}, "x": 1}).status_code == 422
 
 
+def test_confirm_accepts_numbers_typed_as_text(client, world, provider):
+    """The web form sends every value as text. Numeric fields must still be accepted."""
+    f, a = _app(client, world)
+    r = _process(client, a, (FILES / "valid_transcript.pdf").read_bytes(), "transcript")
+    ex = _extraction(client, a["applicant"]["headers"], r["document_id"])["extraction"]
+    h = a["applicant"]["headers"]
+    url = f"/api/v1/documents/{r['document_id']}/extraction/confirm"
+    assert client.post(url, headers=h, json={"expected_version": ex["version"], "values": {"cgpa": "abc"}}).status_code == 422
+    assert client.post(url, headers=h, json={"expected_version": ex["version"], "values": {"cgpa": "9.9"}}).status_code == 422
+    ok = client.post(url, headers=h, json={"expected_version": ex["version"], "values": {"cgpa": "3.72", "credits": "120"}})
+    assert ok.status_code == 200, ok.text
+    assert f.check_eligibility(a["id"]) == "succeeded"
+
+
 def test_i8_ai_never_changes_application_state(client, world, provider):
     f, a = _app(client, world)
     before = client.get(f"/api/v1/applications/{a['id']}", headers=f.committee).json()
