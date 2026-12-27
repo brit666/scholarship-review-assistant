@@ -17,13 +17,38 @@ const EXAMPLE_RULES = {
     { id: "doc_transcript", type: "required_document", document: "transcript", message: "Transcript required" },
   ],
 };
+// Descriptions and bands below are EXAMPLE WORDING. A real committee must replace them.
 const EXAMPLE_RUBRIC = {
   version: "rubric-placeholder-1",
   disagreement_threshold: 2.0,
   criteria: [
-    { id: "academic", min: 0, max: 10, weight: 0.4 },
-    { id: "need", min: 0, max: 10, weight: 0.4 },
-    { id: "statement", min: 0, max: 10, weight: 0.2 },
+    {
+      id: "academic", min: 0, max: 10, weight: 0.4,
+      description: "EXAMPLE WORDING, REPLACE: academic record and achievement.",
+      bands: [
+        { from: 0, to: 3, text: "Weak academic record, below the applicant pool" },
+        { from: 4, to: 6, text: "Average academic record, middle of the applicant pool" },
+        { from: 7, to: 10, text: "Strong academic record, top of the applicant pool" },
+      ],
+    },
+    {
+      id: "need", min: 0, max: 10, weight: 0.4,
+      description: "EXAMPLE WORDING, REPLACE: documented financial need.",
+      bands: [
+        { from: 0, to: 3, text: "Little or no evident financial need" },
+        { from: 4, to: 6, text: "Some financial need, partly documented" },
+        { from: 7, to: 10, text: "Clear, well-documented financial need" },
+      ],
+    },
+    {
+      id: "statement", min: 0, max: 10, weight: 0.2,
+      description: "EXAMPLE WORDING, REPLACE: quality of the personal statement.",
+      bands: [
+        { from: 0, to: 3, text: "Vague, unsupported or off-topic" },
+        { from: 4, to: 6, text: "Partly specific, some arguments unsupported" },
+        { from: 7, to: 10, text: "Specific, credible, well argued" },
+      ],
+    },
   ],
 };
 $("s-rules").value = JSON.stringify(EXAMPLE_RULES, null, 2);

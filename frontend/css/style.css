@@ -81,6 +81,14 @@ dl.kv dd { margin: 0; }
 .badge { display: inline-block; padding: 0 0.5rem; border-radius: 1rem; border: 1px solid var(--muted); font-size: 0.85rem; }
 .flag { color: var(--danger); font-weight: 700; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+.score-grid { display: grid; gap: 1rem; }
+.guide h4 { margin: 0.75rem 0 0.25rem; }
+.guide p { margin: 0.25rem 0; }
+.guide ul { margin: 0.25rem 0; padding-left: 1.25rem; }
+@media (min-width: 52rem) {
+  .score-grid { grid-template-columns: minmax(0, 40rem) minmax(16rem, 1fr); align-items: start; }
+}
 footer { margin-top: 3rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
 
 @media (max-width: 40rem) {

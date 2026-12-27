@@ -54,8 +54,27 @@ async function open(id) {
     await loadList();
     await open(a.id);
   }, report));
-  panel.append(form);
+  panel.append(h("div", { class: "score-grid" }, form, guidePanel(a.rubric)));
   box.append(panel);
+}
+
+function guidePanel(rubric) {
+  const section = h("section", { class: "panel guide", "aria-label": "Scoring guide" },
+    h("h3", { text: "Scoring guide" }),
+    h("p", { class: "muted", text: "Each band says what a score range means. Pick the score that best matches the application." }));
+  for (const c of rubric.criteria) {
+    const item = h("div", { class: "guide-item" },
+      h("h4", { text: c.id }),
+      h("p", { text: "Weight " + c.weight + ", range " + c.min + " to " + c.max + "." }));
+    if (c.description) item.append(h("p", { text: c.description }));
+    if (Array.isArray(c.bands) && c.bands.length > 0) {
+      const list = h("ul", {});
+      for (const b of c.bands) list.append(h("li", { text: b.from + " to " + b.to + ": " + b.text }));
+      item.append(list);
+    }
+    section.append(item);
+  }
+  return section;
 }
 
 try {

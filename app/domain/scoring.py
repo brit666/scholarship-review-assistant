@@ -25,6 +25,37 @@ def _dec(value: Any, what: str) -> Decimal:
     return d
 
 
+_MAX_GUIDE_TEXT = 200
+_MAX_BANDS = 10
+
+
+def _validate_guide(cid: str, c: dict[str, Any], lo: Decimal, hi: Decimal) -> None:
+    """Optional display-only scoring guide: "description" and "bands". Never used in totals."""
+    if "description" in c:
+        desc = c["description"]
+        if not isinstance(desc, str) or len(desc) > _MAX_GUIDE_TEXT:
+            raise ScoreError(f"criterion {cid}: description must be text of at most {_MAX_GUIDE_TEXT} characters")
+    if "bands" not in c:
+        return
+    bands = c["bands"]
+    if not isinstance(bands, list) or len(bands) > _MAX_BANDS:
+        raise ScoreError(f"criterion {cid}: bands must be a list of at most {_MAX_BANDS} entries")
+    for b in bands:
+        if not isinstance(b, dict) or set(b) != {"from", "to", "text"}:
+            raise ScoreError(f"criterion {cid}: each band needs exactly the keys from, to and text")
+        for key in ("from", "to"):
+            if isinstance(b[key], bool) or not isinstance(b[key], (int, float)):
+                raise ScoreError(f"criterion {cid}: band {key} must be a number")
+        bf, bt = _dec(b["from"], "from"), _dec(b["to"], "to")
+        if not (lo <= bf <= bt <= hi):
+            raise ScoreError(
+                f"criterion {cid}: band {b['from']} to {b['to']} must satisfy from <= to and lie within [{c['min']}, {c['max']}]"
+            )
+        text = b["text"]
+        if not isinstance(text, str) or not text or len(text) > _MAX_GUIDE_TEXT:
+            raise ScoreError(f"criterion {cid}: band text must be 1 to {_MAX_GUIDE_TEXT} characters")
+
+
 def validate_rubric(rubric: dict[str, Any]) -> None:
     criteria = rubric.get("criteria")
     if not isinstance(criteria, list) or not criteria:
@@ -38,6 +69,7 @@ def validate_rubric(rubric: dict[str, Any]) -> None:
         lo, hi, w = _dec(c.get("min"), "min"), _dec(c.get("max"), "max"), _dec(c.get("weight"), "weight")
         if lo >= hi or w <= 0:
             raise ScoreError(f"criterion {cid}: need min < max and weight > 0")
+        _validate_guide(cid, c, lo, hi)
     if "disagreement_threshold" in rubric and _dec(rubric["disagreement_threshold"], "disagreement_threshold") < 0:
         raise ScoreError("disagreement_threshold must be >= 0")
 

@@ -38,3 +38,40 @@ def test_rubric_validation():
         validate_rubric({"criteria": [{"id": "a", "min": 5, "max": 1, "weight": 1}]})
     with pytest.raises(ScoreError):
         validate_rubric({"criteria": []})
+
+
+def _rubric_with(extra: dict) -> dict:
+    return {"criteria": [{"id": "a", "min": 0, "max": 10, "weight": 1, **extra}]}
+
+
+def test_rubric_with_descriptions_and_bands_validates():
+    validate_rubric(_rubric_with({
+        "description": "Academic record",
+        "bands": [
+            {"from": 0, "to": 3, "text": "Weak"},
+            {"from": 4, "to": 6, "text": "Average"},
+            {"from": 7, "to": 10, "text": "Strong"},
+        ],
+    }))
+
+
+def test_rubric_without_guide_still_validates():
+    validate_rubric(_rubric_with({}))
+
+
+@pytest.mark.parametrize("extra", [
+    {"description": "x" * 201},
+    {"bands": [{"from": 0, "to": 3, "text": "y" * 201}]},
+    {"bands": [{"from": 0, "to": 3, "text": ""}]},
+    {"bands": [{"from": 0, "to": 11, "text": "above the max"}]},
+    {"bands": [{"from": -1, "to": 3, "text": "below the min"}]},
+    {"bands": [{"from": 5, "to": 3, "text": "reversed"}]},
+    {"bands": [{"from": "0", "to": 3, "text": "number sent as text"}]},
+    {"bands": [{"from": 0, "to": 3}]},
+    {"bands": [{"from": 0, "to": 3, "text": "t", "extra": 1}]},
+    {"bands": [{"from": 0, "to": 1, "text": "t"}] * 11},
+    {"bands": "not a list"},
+])
+def test_bad_guide_rejected(extra):
+    with pytest.raises(ScoreError):
+        validate_rubric(_rubric_with(extra))
