@@ -101,6 +101,10 @@ def get_view(ctx: Ctx, application_id: uuid.UUID) -> dict[str, Any]:
         if _assignment(ctx, application_id) is None:
             raise Forbidden("You are not assigned to this application.")
         masked = unseal(ctx, "application_masked_view", row["id"], row["masked_view_enc"])
+        # Reviewers must see what eligibility saw: GPA and income that a person confirmed from documents fill
+        # the gaps the applicant left in the form. Only those mapped, non-identifying fields are added.
+        from app.services.documents import confirmed_evidence  # local import: documents imports this package
+        masked = confirmed_evidence(ctx, application_id, masked)
         audit.write(ctx, "application.read_masked", "application", application_id)
         rubric = get_scholarship(ctx, row["scholarship_id"])["rubric"]
         mine = ctx.conn.execute(

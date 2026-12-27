@@ -101,6 +101,22 @@ def test_confirm_accepts_numbers_typed_as_text(client, world, provider):
     assert f.check_eligibility(a["id"]) == "succeeded"
 
 
+def test_reviewer_sees_gpa_confirmed_from_documents(client, world, provider):
+    """Reviewers score academic merit, so a GPA confirmed from a document must be visible to them (masked view)."""
+    f, a = _app(client, world)  # the form left GPA empty
+    r = _process(client, a, (FILES / "valid_transcript.pdf").read_bytes(), "transcript")
+    ex = _extraction(client, a["applicant"]["headers"], r["document_id"])["extraction"]
+    url = f"/api/v1/documents/{r['document_id']}/extraction/confirm"
+    ok = client.post(url, headers=a["applicant"]["headers"], json={"expected_version": ex["version"], "values": {"cgpa": 3.72}})
+    assert ok.status_code == 200, ok.text
+    assert f.check_eligibility(a["id"]) == "succeeded"
+    assigned = f.assign(a["id"]).json()["assignments"]
+    idx = f.reviewer_index(assigned[0]["reviewer_id"])
+    view = client.get(f"/api/v1/applications/{a['id']}", headers=f.reviewers[idx]).json()
+    assert view["masked_view"]["gpa"] == 3.72
+    assert "email" not in view["masked_view"] and "applicant_ref" not in view["masked_view"]
+
+
 def test_i8_ai_never_changes_application_state(client, world, provider):
     f, a = _app(client, world)
     before = client.get(f"/api/v1/applications/{a['id']}", headers=f.committee).json()
