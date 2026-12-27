@@ -58,18 +58,50 @@ async function open(id) {
   box.append(panel);
 }
 
+// Fallback wording for rubrics saved before bands existed. EXAMPLE WORDING only, not approved.
+const EXAMPLE_GUIDE = {
+  academic: {
+    description: "EXAMPLE WORDING, REPLACE: academic record and achievement.",
+    bands: [
+      { from: 0, to: 3, text: "Weak academic record, below the applicant pool" },
+      { from: 4, to: 6, text: "Average academic record, middle of the applicant pool" },
+      { from: 7, to: 10, text: "Strong academic record, top of the applicant pool" },
+    ],
+  },
+  need: {
+    description: "EXAMPLE WORDING, REPLACE: documented financial need.",
+    bands: [
+      { from: 0, to: 3, text: "Little or no evident financial need" },
+      { from: 4, to: 6, text: "Some financial need, partly documented" },
+      { from: 7, to: 10, text: "Clear, well-documented financial need" },
+    ],
+  },
+  statement: {
+    description: "EXAMPLE WORDING, REPLACE: quality of the personal statement.",
+    bands: [
+      { from: 0, to: 3, text: "Vague, unsupported or off-topic" },
+      { from: 4, to: 6, text: "Partly specific, some arguments unsupported" },
+      { from: 7, to: 10, text: "Specific, credible, well argued" },
+    ],
+  },
+};
+
 function guidePanel(rubric) {
   const section = h("section", { class: "panel guide", "aria-label": "Scoring guide" },
     h("h3", { text: "Scoring guide" }),
     h("p", { class: "muted", text: "Each band says what a score range means. Pick the score that best matches the application." }));
   for (const c of rubric.criteria) {
+    const example = EXAMPLE_GUIDE[c.id];
+    const hasBands = Array.isArray(c.bands) && c.bands.length > 0;
+    const description = c.description || (example && !hasBands ? example.description : "");
+    const bands = hasBands ? c.bands : (example ? example.bands : []);
     const item = h("div", { class: "guide-item" },
       h("h4", { text: c.id }),
       h("p", { text: "Weight " + c.weight + ", range " + c.min + " to " + c.max + "." }));
-    if (c.description) item.append(h("p", { text: c.description }));
-    if (Array.isArray(c.bands) && c.bands.length > 0) {
+    if (description) item.append(h("p", { text: description }));
+    if (bands.length > 0) {
       const list = h("ul", {});
-      for (const b of c.bands) list.append(h("li", { text: b.from + " to " + b.to + ": " + b.text }));
+      for (const b of bands) list.append(h("li", { text: b.from + " to " + b.to + ": " + b.text }));
       item.append(list);
     }
     section.append(item);
